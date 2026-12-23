@@ -246,8 +246,8 @@
       await migrateCases(ct.data);
       syncContact();
     } catch (e) { fail(e, '读取资料失败，请检查网络'); }
-    if (S.profile.mode !== 'daily' && !activeCase()) S.profile.mode = 'daily';
-    if (S.profile.mode === 'daily' && activeCase()) S.profile.mode = 'heal';  // 疗愈中：先专心走完这一段
+    S.profile.mode = 'heal';  // 只有心愈之旅
+    if (!activeCase()) { try { await createCase('TA'); } catch (e) {} }
     applyMode(); renderChatHead(); renderLetters(); renderMe(); renderCases();
     loadFeed(true);
     await maybeLock();
@@ -264,7 +264,7 @@
   document.querySelectorAll('.tab').forEach(t => t.onclick = () => go(t.dataset.v));
 
   /* ================= 今日 ================= */
-  const MODE = () => (S.profile && S.profile.mode) || 'heal';
+  const MODE = () => 'heal';  // 慢观自我已拿掉
   const MOODS_HEAL = [['想念对方', 2], ['难过想哭', 1.5], ['委屈崩溃', 1], ['愤怒难受', 1.5], ['不甘心', 2], ['后悔自责', 1.5], ['孤独无助', 1.5], ['焦虑不安', 2], ['睡不着', 2], ['空空的', 2], ['心好累', 2.5], ['情绪平稳', 4], ['释怀了一点', 4], ['被朋友治愈', 4.5], ['有点开心', 4.5], ['自愈一点点', 4.5]];
   const MOODS_DAILY = [['超开心', 5], ['小确幸', 4.5], ['被爱着', 4.5], ['充满能量', 4.5], ['期待', 4], ['平静', 4], ['有点累', 2.5], ['有点低落', 2], ['生气', 1.5], ['烦躁', 2], ['委屈', 1.5], ['崩溃', 1], ['难过', 1.5], ['焦虑', 2]];
   const SCORE = Object.fromEntries(MOODS_HEAL.concat(MOODS_DAILY, [['想联系TA', 1.5]]));
@@ -453,7 +453,7 @@
     document.querySelectorAll('#topMode button').forEach(b => b.setAttribute('aria-selected', b.dataset.m === MODE() ? 'true' : 'false'));
     const locked = !!activeCase() && !daily;
     document.querySelectorAll('#topMode [data-m="daily"], #modeSeg [data-m="daily"]').forEach(b => { b.textContent = locked ? '🔒 慢观自我' : '慢观自我'; b.classList.toggle('locked', locked); });
-    $('topMode').hidden = false; $('modeSeg').hidden = false;  // 今日页只显示当前模式名称，切换在「我的」
+    $('topMode').hidden = true; $('modeSeg').closest('.card').hidden = true;  // 只有心愈之旅，不用切换
     document.querySelectorAll('#topMode button').forEach(b => { b.hidden = b.dataset.m !== MODE(); });
     $('nextTab').textContent = daily ? '愿望' : '下一任';
     $('wantList').closest('.card').hidden = daily; $('noList').closest('.card').hidden = daily; $('wishCard').hidden = !daily; $('goalCard').hidden = !daily;
@@ -1590,7 +1590,7 @@
     const name = esc(c.name || 'TA');
     openSheet('<div class="celebrate"><div class="cap-ico big-ico">' + ENV_SHUT + '</div><h2>结束本阶段疗愈</h2>' +
       '<p>恭喜你走完这一段旅程。和' + name + '有关的这份疗愈档案，会封存到历史档案库。</p>' +
-      '<p>你会回到「慢观自我」继续记录自己。档案不会被删除，往后你随时可以回看。</p>' +
+      '<p>档案不会被删除，往后你随时可以回看。这里会帮你换成一页新的、空白的旅程，难过的时候随时回来。</p>' +
       '<div class="stack-btns"><button class="btn" id="arGo" type="button">归档这段关系</button><button class="btn ghost" data-close type="button">还没准备好</button></div></div>', () => {
       const b = $('arGo');
       b.onclick = async () => {
@@ -1600,7 +1600,7 @@
         const { error } = await sb.from('cases').update({ status: 'archived', archived_at: at }).eq('id', c.id);
         if (error) { b.disabled = false; b.textContent = '归档这段关系'; delete b.dataset.armed; return fail(error); }
         c.status = 'archived'; c.archived_at = at; syncContact();
-        await setMode('daily', true);
+        await createCase('TA');
         renderChatHead(); renderLetters(); renderHeart(); renderCases();
         celebrate(c);
       };
@@ -1608,8 +1608,8 @@
   }
   function celebrate(c) {
     openSheet('<div class="celebrate"><svg viewBox="0 0 24 24" fill="none"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z" fill="var(--blush)"/><path d="M8.5 10.5l2.3 2.3 4.7-4.6" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-      '<p class="big">恭喜你，<br>走完了这一段旅程。</p><p>这一段已经好好收进档案库了。<br>你的日记、边界和里程碑都还在，接下来，继续好好记录自己。</p>' +
-      '<div class="stack-btns"><button class="btn" id="cDaily" type="button">开始慢观自我</button><button class="btn ghost" id="cLib" type="button">看看档案库</button></div></div>', () => {
+      '<p class="big">恭喜你，<br>走完了这一段旅程。</p><p>这一段已经好好收进档案库了。<br>你的心情日记和时间胶囊都还在。接下来，好好照顾自己。</p>' +
+      '<div class="stack-btns"><button class="btn" id="cDaily" type="button">好</button><button class="btn ghost" id="cLib" type="button">看看档案库</button></div></div>', () => {
       $('cDaily').onclick = () => { closeSheet(); go('today'); };
       $('cLib').onclick = () => { closeSheet(); go('me'); setTimeout(() => $('caseCard').scrollIntoView({ behavior: 'smooth', block: 'center' }), 200); };
     });
