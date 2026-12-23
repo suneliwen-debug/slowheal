@@ -170,14 +170,14 @@
 
     <!-- 夸夸圈 -->
     <section class="view" id="v-circle" hidden>
-      <header class="top row between"><div><span class="brand">大家一起夸夸</span><h1>夸夸圈</h1></div><button class="btn" id="newPost" type="button">写夸夸日记</button></header>
+      <header class="top row between"><div><span class="brand">写给未来的自己</span><h1>时间胶囊</h1></div><button class="btn" id="newPost" type="button" hidden>写一篇</button></header>
       <div class="card cheer" id="cheerCard"><span class="label" id="cheerLbl">给你打打气</span><p class="quote" id="cheerTxt"></p><button class="btn soft sm" id="cheerBtn" type="button">换一句</button></div>
       <div class="seg" role="tablist" id="circleSeg">
-        <button type="button" data-c="feed" aria-selected="true">夸夸圈</button>
-        <button type="button" data-c="caps" aria-selected="false">时间胶囊</button>
+        <button type="button" data-c="feed" aria-selected="false" hidden>夸夸圈</button>
+        <button type="button" data-c="caps" aria-selected="true">时间胶囊</button>
         <button type="button" data-c="goals" aria-selected="false" hidden>回放</button>
       </div>
-      <div class="stack" id="paneFeed">
+      <div class="stack" id="paneFeed" hidden>
         <div class="seg" role="tablist" id="feedSeg">
           <button type="button" data-f="all" aria-selected="true">大家</button>
           <button type="button" data-f="mine" aria-selected="false">我的日记</button>
@@ -193,7 +193,7 @@
           <div class="rp-periods" id="rpPeriods"></div>
         </div>
       </div>
-      <div class="stack" id="paneCaps" hidden>
+      <div class="stack" id="paneCaps">
         <div class="card">
           <span class="label">时间胶囊 · 写给未来的自己</span>
           <p>写一封信给 1 个月、3 个月或半年后的自己。没到日子之前，连你自己都打不开。</p>
@@ -239,7 +239,7 @@
       <div class="card">
         <span class="label">隐私与设定</span>
         <div class="row between"><span>App 锁（打开时要输入密码）</span><button class="btn soft" id="pinBtn" type="button">设定</button></div>
-        <label class="switch"><input type="checkbox" id="showCircle" checked>在底部显示夸夸圈</label>
+        <label class="switch" hidden><input type="checkbox" id="showCircle" checked>在底部显示时间胶囊</label>
       </div>
       <div class="card">
         <span class="label">夸夸圈昵称</span>

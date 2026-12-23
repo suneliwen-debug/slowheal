@@ -444,19 +444,12 @@
     $('momentReason').hidden = daily;
     $('joyTools').hidden = !daily;
     
-    // 失恋夸夸圈 和 生活圈 分开
+    // 最后一页：时间胶囊（慢观自我多一个「回放」）
     const cTab = document.querySelector('.tab[data-v="circle"]');
-    if (PERSONAL) { cTab.lastChild.textContent = '夸夸'; document.querySelector('#circleSeg [data-c="feed"]').textContent = daily ? '生活日记' : '夸夸日记'; document.querySelector('#v-circle h1').textContent = daily ? '生活日记' : '夸夸日记'; }
-    else {
-      cTab.lastChild.textContent = daily ? '生活圈' : '夸夸圈';
-      document.querySelector('#circleSeg [data-c="feed"]').textContent = daily ? '生活圈' : '夸夸圈';
-      document.querySelector('#v-circle h1').textContent = daily ? '生活圈' : '夸夸圈';
-      document.querySelector('#v-circle .brand').textContent = daily ? '分享生活里的小美好' : '一起走出来，互相夸夸';
-      $('newPost').textContent = daily ? '分享生活' : '写夸夸日记';
-    }
-    if (U && S.circleMode !== (daily ? 'daily' : 'heal')) { S.circleMode = daily ? 'daily' : 'heal'; loadFeed(true); if (typeof cheer === 'function' && $('cheerTxt')) cheer(); }
-    const gBtn = document.querySelector('#circleSeg [data-c="goals"]'); gBtn.hidden = !daily;
-    if (!daily && gBtn.getAttribute('aria-selected') === 'true') document.querySelector('#circleSeg [data-c="feed"]').click();
+    cTab.lastChild.textContent = '时间胶囊';
+    if (U && S.circleMode !== (daily ? 'daily' : 'heal')) { S.circleMode = daily ? 'daily' : 'heal'; if (typeof cheer === 'function' && $('cheerTxt')) cheer(); }
+    const gBtn = document.querySelector('#circleSeg [data-c="goals"]'); gBtn.hidden = !daily; $('circleSeg').hidden = !daily;
+    if (!daily && gBtn.getAttribute('aria-selected') === 'true') document.querySelector('#circleSeg [data-c="caps"]').click();
     document.querySelectorAll('#topMode button').forEach(b => b.setAttribute('aria-selected', b.dataset.m === MODE() ? 'true' : 'false'));
     const locked = !!activeCase() && !daily;
     document.querySelectorAll('#topMode [data-m="daily"], #modeSeg [data-m="daily"]').forEach(b => { b.textContent = locked ? '🔒 慢观自我' : '慢观自我'; b.classList.toggle('locked', locked); });
@@ -768,6 +761,7 @@
   const PAGE = 20;
   let feedReq = 0;
   async function loadFeed(reset) {
+    return; // 夸夸圈已拿掉
     const my = ++feedReq;
     if (reset) { S.feedCursor = null; $('feed').innerHTML = '<li class="empty">载入中……</li>'; }
     let q = sb.from('posts').select('id,user_id,text,images,is_public,created_at,profiles(nickname),cheers(count),comments(count)').order('created_at', { ascending: false }).limit(PAGE);
@@ -1348,7 +1342,7 @@
 
   /* ================= 夸夸圈开关 + 浏览提醒 ================= */
   function layoutTabs() {
-    const showC = lsGet('sh_hide_circle') !== '1';
+    const showC = true;
     document.querySelector('.tab[data-v="circle"]').hidden = !showC;
     $('showCircle').checked = showC;
     const n = [...document.querySelectorAll('.nav .tab')].filter(t => !t.hidden).length;
@@ -1502,6 +1496,7 @@
   /* ================= 回放：本月 / 每个月 / 全年 / 全部 ================= */
   let rpPosts = null, rpYear = null;
   async function rpLoadPosts() {
+    return (rpPosts = []); // 没有夸夸圈了
     if (rpPosts) return rpPosts;
     const { data } = await sb.from('posts').select('id,text,images,created_at').eq('user_id', U.id).eq('circle', 'daily').order('created_at', { ascending: false }).limit(500);
     return (rpPosts = data || []);
@@ -1585,7 +1580,7 @@
   document.querySelectorAll('#circleSeg button').forEach(b => b.onclick = () => {
     document.querySelectorAll('#circleSeg button').forEach(x => x.setAttribute('aria-selected', x === b ? 'true' : 'false'));
     const c = b.dataset.c;
-    $('paneFeed').hidden = c !== 'feed'; $('paneCaps').hidden = c !== 'caps'; $('paneGoals').hidden = c !== 'goals'; $('newPost').hidden = c !== 'feed';
+    $('paneFeed').hidden = true; $('paneCaps').hidden = c !== 'caps'; $('paneGoals').hidden = c !== 'goals'; $('newPost').hidden = true;
     if (c === 'caps') renderCaps(); if (c === 'goals') { renderReplayPeriods(); rpLoadPosts().then(renderReplayPeriods).catch(() => {}); }
   });
 
